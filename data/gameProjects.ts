@@ -3,14 +3,169 @@ import { Project } from './types'
 // Display order for the game section — rearrange these lines to reorder projects.
 // Match by project id (comment shows the title). Ids omitted here fall to the end.
 export const gameProjectOrder: string[] = [
-	'1', // Godot RPG Framework
-	'2', // Pong Soccer
+	'6', // GAO — Godot Art Offline
 	'3', // Shadow Protocol
+	'2', // Pong Soccer
+	'1', // Godot RPG Framework
 	'4', // Unity Action RPG
 	'5', // School Fighters
 ]
 
 export const gameProjects: Project[] = [
+	{
+		id: '6',
+		title: 'GAO — Godot Art Offline',
+		description: 'A complete top-down RPG in Godot 4.7: climb a hundred floors of a floating castle, with turn-based fights staged right on the map.',
+		links: {
+			github: 'https://github.com/Hisukurifu24/gao-remake',
+			itchio: 'https://hiisukurifu.itch.io/gao',
+		},
+		previewImage: '/projects/games/gao/preview.png',
+		tagline: 'A hundred floors, one sword, and a boss at the top of every one',
+		expandedDescription: 'A free fan game set in a Sword Art Online–inspired floating castle, playable from the closed-beta prologue to the final boss on floor 100. Nine milestone floors are hand-built and the other ninety-one grow deterministically from the world seed. Around 24,000 lines of GDScript built on autoload singletons, an event bus and data-as-Resources, and guarded by eight automated suites that play the real game headless, from walking every floor to fighting hundreds of measured battles.',
+		features: [
+			{
+				id: '1',
+				title: 'Turn-Based Combat on the Map',
+				description: 'Monsters roam, chase and engage on contact, and the fight plays out where you stand: no battle screen. Every strike has a timing ring you can press on, sword skills unlock by weapon mastery, and breaking an enemy\'s poise earns a free follow-up.',
+				problem: 'Staging Chrono Trigger–style fights on any cell of a procedurally generated map, while keeping the balance measurable across a hundred floors',
+				thumbnailUrl: '/projects/games/gao/combat.png',
+				techStack: ['Godot', 'GDScript', 'Autoloads', 'Signals', 'Custom Resources'],
+				links: {
+					github: 'https://github.com/Hisukurifu24/gao-remake/tree/main/scripts/combat',
+				},
+				caseStudy: {
+					goals: [
+						'Fight on the map itself, with every fighter stepping into a formation around the player',
+						'Add skill through timed presses and weapon-style skill trees without making bosses trivial',
+						'Keep a 100-floor difficulty curve balanced by numbers rather than feel',
+					],
+					challenges: [
+						'A generated floor can start a fight in any corridor, dead end or dark passage',
+						'Flat damage and flat healing break at one end or the other of a 100-floor climb',
+						'Balance changes silently making a late boss unwinnable twenty hours in',
+					],
+					solutions: [
+						'A formation solver proven by a test that starts a fight from every reachable cell of every floor',
+						'Ratio-based mitigation and percentage-of-max-HP potions and statuses that hold their shape at any level',
+						'A headless combat suite that fights hundreds of battles and fails the build when measured win rates drift',
+					],
+				},
+			},
+			{
+				id: '2',
+				title: 'Multi-Phase Bosses',
+				description: 'Bosses carry several HP bars and change shape, moves and music as each one breaks, with narrated interludes between phases. Every floor ends in one, up to a four-phase final boss whose lines are built from the player\'s own run.',
+				problem: 'Giving a hundred bosses distinct, escalating fights from shared data without a per-boss code path',
+				thumbnailUrl: '/projects/games/gao/bosses.png',
+				techStack: ['Godot', 'GDScript', 'Custom Resources', 'Pixel Art Tooling'],
+				links: {
+					github: 'https://github.com/Hisukurifu24/gao-remake/blob/main/scripts/resources/boss_phase.gd',
+				},
+				caseStudy: {
+					goals: [
+						'Phases that swap form, skills, stats and music mid-fight',
+						'Authored milestone bosses alongside generated ones',
+						'A final boss that reacts to how the player actually played',
+					],
+					challenges: [
+						'Adding phases without changing any boss\'s total HP or measured difficulty',
+						'A boss that grows mid-fight overlapping the player on the map',
+						'Interlude dialogue that must never block a fight with nobody watching (tests, tools)',
+					],
+					solutions: [
+						'A BossPhase resource: HP is shared between bars, never added, so a phase moves no balance number',
+						'Formations reserve room for a boss\'s largest form first, swept from every door on all 100 floors',
+						'Interludes run through the dialogue system only when the fight is paced for a player',
+					],
+				},
+			},
+			{
+				id: '3',
+				title: 'Procedural 100-Floor Castle',
+				description: 'Deterministic floor generation: rooms and corridors ending in a dark labyrinth with fog of war and a hidden boss door, plus open fields, multi-level dungeons, weather, events, landmarks, puzzles, and camps that grow into villages.',
+				problem: 'Generating ninety-one varied floors that are always completable and identical every time from a save\'s seed',
+				thumbnailUrl: '/projects/games/gao/floors.png',
+				techStack: ['Godot', 'GDScript', 'Procedural Generation', 'TileMapLayer', 'Autotiling'],
+				links: {
+					github: 'https://github.com/Hisukurifu24/gao-remake/blob/main/scripts/world/floor_generator.gd',
+				},
+				caseStudy: {
+					goals: [
+						'Every floor rebuilt exactly from one world seed, so saves store a seed instead of maps',
+						'Variety through shapes, modifiers, events, landmarks and puzzles',
+						'Mazes that have to be solved, not read from outside',
+					],
+					challenges: [
+						'An unreachable boss door is the bug procedural generation reliably ships, and playtesting never finds it',
+						'Adding a new feature must not reshuffle every existing floor',
+						'Dressing the art pack\'s tiles correctly over arbitrary layouts',
+					],
+					solutions: [
+						'Flood-fill completability, formation and puzzle-solvability audits on every floor in the test suite',
+						'Each feature draws from its own seeded stream, fingerprinted against the floors before it',
+						'A 47-tile blob autotiler and nearest-match terrain dressing, with tile masks derived from one rule',
+					],
+				},
+			},
+			{
+				id: '4',
+				title: 'Dialogue & Quest Systems',
+				description: 'Branching conversations stored as Resources, with conditions, effects and icons showing where each choice leads. Quests track kills, items, talks and floors purely by listening to the event bus.',
+				problem: 'Building reactive dialogue and quests without coupling them to combat, inventory or the world',
+				thumbnailUrl: '/projects/games/gao/dialogue.png',
+				techStack: ['Godot', 'GDScript', 'Event Bus', 'Custom Resources'],
+				links: {
+					github: 'https://github.com/Hisukurifu24/gao-remake/blob/main/scripts/autoload/quest_log.gd',
+				},
+				caseStudy: {
+					goals: [
+						'NPCs that greet you differently as the story moves on',
+						'Quests added without touching combat, inventory or dialogue code',
+						'Procedural village jobs on any floor, with nothing extra in the save',
+					],
+					challenges: [
+						'Keeping one condition language for dialogue, quests and the world',
+						'Offering a quest the quest log would then refuse',
+						'Collect objectives that can be gamed by picking items up and dropping them',
+					],
+					solutions: [
+						'Quest state mirrored into game flags, so dialogue gates on quests with no new code',
+						'Tests that assert every offer and its prerequisites agree, and that every objective target exists',
+						'Collect objectives read the bag rather than count pickups; local jobs are rebuilt from their id and the seed',
+					],
+				},
+			},
+			{
+				id: '5',
+				title: 'Inventory, Economy & Saves',
+				description: 'A bag with equipment, drag-and-drop and comparisons, shops, a forge with +N enhancement, and a JSON save system with three slots, autosave, resume-in-place and Standard, Hardcore and Marathon modes.',
+				problem: 'Keeping a long run\'s state safe across versions, modes and a hundred floors of loot',
+				thumbnailUrl: '/projects/games/gao/inventory.png',
+				techStack: ['Godot', 'GDScript', 'JSON', 'Save Migrations', 'Control Nodes'],
+				links: {
+					github: 'https://github.com/Hisukurifu24/gao-remake/blob/main/scripts/autoload/save_game.gd',
+				},
+				caseStudy: {
+					goals: [
+						'Gear that reaches combat through one path, never a lookup inside combat',
+						'Saves that survive engine upgrades and content changes',
+						'An economy where every shelf is affordable from kills alone',
+					],
+					challenges: [
+						'A field added later and left out of the save is progress silently lost on every load',
+						'Old saves meeting floors that have since been hand-authored',
+						'Item and sound ids typed wrong fail silently everywhere',
+					],
+					solutions: [
+						'Each autoload owns its save shape, and a test sweeps every field into a saved or not-saved list',
+						'A versioned JSON format with a migration step per change',
+						'Id sweeps in the test suites and an economy check against the measured income curve',
+					],
+				},
+			},
+		],
+	},
 	{
 		id: '1',
 		title: 'Godot RPG Framework',

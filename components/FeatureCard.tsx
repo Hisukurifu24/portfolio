@@ -30,7 +30,7 @@ export default function FeatureCard({ feature, accentColor, accentColorHex }: Fe
 				className="relative aspect-video bg-dark-700 overflow-hidden cursor-pointer"
 				onClick={() => setIsHovered(!isHovered)}
 			>
-				{isHovered ? (
+				{isHovered && feature.videoUrl ? (
 					<video
 						src={withBasePath(feature.videoUrl)}
 						className="w-full h-full object-cover"
@@ -41,13 +41,13 @@ export default function FeatureCard({ feature, accentColor, accentColorHex }: Fe
 					/>
 				) : (
 					<img
-						src={withBasePath(feature.thumbnailUrl || feature.videoUrl)}
+						src={withBasePath(feature.thumbnailUrl || feature.videoUrl || '')}
 						alt={`${feature.title} thumbnail`}
 						className="w-full h-full object-cover"
 						loading="lazy"
 					/>
 				)}
-				{!isHovered && (
+				{!isHovered && feature.videoUrl && (
 					<div className="absolute inset-0 flex items-center justify-center bg-black/30">
 						<FiPlay className="text-white text-4xl" />
 					</div>

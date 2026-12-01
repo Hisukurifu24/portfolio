@@ -5,7 +5,7 @@ export interface FeatureData {
 	title: string
 	description: string
 	problem: string
-	videoUrl: string
+	videoUrl?: string // optional: without one the card shows thumbnailUrl as a still
 	thumbnailUrl?: string
 	techStack: string[]
 	links: {
